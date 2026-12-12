@@ -582,7 +582,11 @@ RSpec.describe 'As an enterprise user, I can perform actions on the products scr
         expect(page).not_to have_content("Product preview")
       end
 
-      context "when shops display products as a grid", feature: :product_grid_view do
+      context "when the user's shop displays products as a grid" do
+        before do
+          create(:distributor_enterprise, owner: user, preferred_shopfront_product_display: "grid")
+        end
+
         it "shows the product as a tile of the shop grid" do
           visit admin_products_url
 

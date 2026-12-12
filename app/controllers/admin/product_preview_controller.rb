@@ -8,7 +8,7 @@ module Admin
       @product = Spree::Product.find(params[:id])
       authorize! :show, @product
 
-      @grid_view = helpers.product_grid_view?
+      @grid_view = grid_view?
       # The product details show the product's page instead of the product modal.
       @product_pages = product_pages?
       if @grid_view || @product_pages
@@ -26,6 +26,12 @@ module Admin
 
     def model_class
       Spree::Product
+    end
+
+    # Shops can display their products as a grid, so the people running those shops preview
+    # the product as a tile of it.
+    def grid_view?
+      spree_current_user.enterprises.is_distributor.any?(&:shopfront_grid_view?)
     end
 
     # Shops with product pages show products on a page instead of in a modal, so the people

@@ -8,7 +8,7 @@ RSpec.describe "As a consumer I want to view products" do
   include ShopWorkflow
   include UIComponentHelper
 
-  describe "on their own pages", feature: :product_grid_view do
+  describe "on their own pages" do
     let(:enterprise) {
       create(:distributor_enterprise, name: "The Garlic Guru", with_payment_and_shipping: true)
     }
@@ -470,7 +470,9 @@ RSpec.describe "As a consumer I want to view products" do
         expect(page).not_to have_selector("#shop-product-modal-container .reveal-modal")
       end
 
-      context "product grid view", feature: :product_grid_view do
+      context "product grid view" do
+        before { distributor.update!(preferred_shopfront_product_display: "grid") }
+
         let(:other_supplier) { create(:supplier_enterprise, name: "Other Farm") }
         let(:product3) {
           create(:simple_product, enterprise_id: supplier.id, name: "Tomatoes")
@@ -565,6 +567,62 @@ RSpec.describe "As a consumer I want to view products" do
             expect(seen).to match_array [/Beans/, /Chickpeas/, /Tomatoes/]
           end
         end
+      end
+    end
+
+    describe "filtering in the product grid view" do
+      before do
+        distributor.update!(preferred_shopfront_product_display: "grid")
+        exchange1.update_attribute :pickup_time, "monday"
+        add_variant_to_order_cycle(exchange1, variant)
+        add_variant_to_order_cycle(exchange1, variant2)
+        visit shop_path
+      end
+
+      it "searches products" do
+        expect(page).to have_selector(".product-item", count: 2)
+
+        fill_in "search", with: "Chick"
+
+        expect(page).to have_selector(".product-item", count: 1)
+        expect(page).to have_selector(".product-item", text: "Chickpeas")
+
+        find("#search ~ a.clear").click
+
+        expect(page).to have_selector(".product-item", count: 2)
+      end
+
+      it "says when no products match the search" do
+        fill_in "search", with: "Nothing like this"
+
+        expect(page).to have_content "Sorry, no results found"
+        expect(page).not_to have_selector(".product-item")
+      end
+
+      it "filters products by taxon and property, then clears all" do
+        within "#shop-tabs .sticky-shop-filters-container .taxon-selectors" do
+          toggle_filter taxon.name
+        end
+
+        expect(page).to have_selector(".product-item", count: 1)
+        expect(page).to have_selector(".product-item", text: "Beans")
+
+        within "#shop-tabs .sticky-shop-filters-container .taxon-selectors" do
+          toggle_filter taxon.name
+        end
+        within "#shop-tabs .sticky-shop-filters-container .property-selectors" do
+          toggle_filter property2.presentation
+        end
+
+        expect(page).to have_selector(".product-item", count: 1)
+        expect(page).to have_selector(".product-item", text: "Chickpeas")
+
+        fill_in "search", with: "Beans"
+        expect(page).not_to have_selector(".product-item")
+
+        find(".search-alert a.clear-all").click
+
+        expect(page).to have_selector(".product-item", count: 2)
       end
     end
   end
