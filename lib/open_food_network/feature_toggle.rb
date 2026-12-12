@@ -76,6 +76,11 @@ module OpenFoodNetwork
       "product_grid_view_navigation" => <<~DESC,
         Preview new properties filtering, category navigation and search. Requires product_grid_view.
       DESC
+      "product-pages" => <<~DESC,
+        Link products in the shop's product list to their own page instead of
+        opening them in a modal. Activate it for a shop or for a user. The admin product
+        preview then shows the product page too, to the users managing that shop.
+      DESC
       "bulk_coop_filters" => <<~DESC,
         Filter non-bulk products from bulk co-op reports.
         When enabled for an enterprise, only products with 'group buy' enabled
@@ -83,6 +88,11 @@ module OpenFoodNetwork
       DESC
       "fdc-staging" => <<~DESC,
         Show DFC Permissions interface to share data with the FDC staging platform.
+      DESC
+      "api_logging" => <<~DESC,
+        Record every request to <code>/api/*</code> in the <code>api_logs</code> table,
+        to report on API usage in Metabase. Logs older than three months are
+        deleted by the monthly RemoveTransientData job.
       DESC
     }.merge(conditional_features).freeze;
 
